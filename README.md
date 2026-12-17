@@ -54,3 +54,33 @@ all three support ESLint 10, then rerun the strict lint check.
 
 This prototype is for evaluation only. Use fictional employee data and keep confidential
 assignment documents out of version control.
+
+## Database Setup
+
+Crystal People uses Supabase PostgreSQL with two application
+tables: `profiles` and `reviews`.
+
+### Provisioning
+
+1. Create a Supabase project.
+2. Configure `.env.local`.
+3. Execute `supabase/schema.sql` in the Supabase SQL Editor.
+4. Configure `.env.seed.local` with local provisioning credentials.
+5. Run `pnpm db:seed-users`.
+6. Execute `supabase/seed.sql` in the SQL Editor.
+7. Execute `supabase/verify.sql`.
+8. Run `pnpm db:verify`.
+
+### Database Security
+
+- Row Level Security is enabled on both application tables.
+- Managers can view employee records and create reviews.
+- Employees can only view their own profiles and reviews.
+- Employees cannot modify roles or performance records.
+- Duplicate monthly reviews are prevented by a unique constraint.
+- Performance scores are constrained to integers between 1 and 5.
+
+Privileged Supabase credentials are used only for local
+database provisioning and must never be committed or deployed.
+
+All seeded employee profiles and performance records are fictional.

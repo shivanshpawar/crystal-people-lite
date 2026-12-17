@@ -9,7 +9,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:seed-users": "node --env-file=.env.local --env-file=.env.seed.local scripts/seed-users.mjs",
+    "db:verify": "node --env-file=.env.local --env-file=.env.seed.local scripts/verify-database.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
