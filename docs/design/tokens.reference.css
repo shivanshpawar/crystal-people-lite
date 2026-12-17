@@ -1,0 +1,72 @@
+/* Reference only: merge with existing src/app/globals.css. */
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --cp-brand: #0A0A0A;
+  --cp-background: #F7F8FA;
+  --cp-surface: #FFFFFF;
+  --cp-muted: #F0F2F5;
+  --cp-border: #DFE3E8;
+  --cp-input-border: #858D99;
+  --cp-foreground: #0A0A0A;
+  --cp-body: #343943;
+  --cp-muted-foreground: #5C6470;
+  --cp-primary-hover: #292C31;
+  --cp-focus: #2454AC;
+  --cp-success: #116648;
+  --cp-success-bg: #E4F6ED;
+  --cp-warning: #875006;
+  --cp-warning-bg: #FFF2D5;
+  --cp-error: #AC2534;
+  --cp-error-bg: #FFEAED;
+  --cp-info: #2454AC;
+  --cp-info-bg: #EAF1FF;
+  --cp-ai: #67429B;
+  --cp-ai-bg: #F3EDFF;
+}
+
+@theme inline {
+  --color-brand: var(--cp-brand);
+  --color-background: var(--cp-background);
+  --color-surface: var(--cp-surface);
+  --color-muted: var(--cp-muted);
+  --color-border: var(--cp-border);
+  --color-input-border: var(--cp-input-border);
+  --color-foreground: var(--cp-foreground);
+  --color-body: var(--cp-body);
+  --color-muted-foreground: var(--cp-muted-foreground);
+  --color-primary-hover: var(--cp-primary-hover);
+  --color-focus: var(--cp-focus);
+  --color-success: var(--cp-success);
+  --color-success-bg: var(--cp-success-bg);
+  --color-warning: var(--cp-warning);
+  --color-warning-bg: var(--cp-warning-bg);
+  --color-error: var(--cp-error);
+  --color-error-bg: var(--cp-error-bg);
+  --color-info: var(--cp-info);
+  --color-info-bg: var(--cp-info-bg);
+  --color-ai: var(--cp-ai);
+  --color-ai-bg: var(--cp-ai-bg);
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-dialog: 24px;
+}
+
+body {
+  background: var(--cp-background);
+  color: var(--cp-body);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.57;
+}
+:focus-visible {
+  outline: 2px solid var(--cp-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
