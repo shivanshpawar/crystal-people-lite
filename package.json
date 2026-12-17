@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "db:seed-users": "node --env-file=.env.local --env-file=.env.seed.local scripts/seed-users.mjs",
     "db:verify": "node --env-file=.env.local --env-file=.env.seed.local scripts/verify-database.mjs",
-    "auth:verify": "node --env-file=.env.local --env-file=.env.seed.local scripts/verify-auth.mjs"
+    "auth:verify": "node --env-file=.env.local --env-file=.env.seed.local scripts/verify-auth.mjs",
+    "api:verify": "node --env-file=.env.local --env-file=.env.seed.local scripts/verify-api.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

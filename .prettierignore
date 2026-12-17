@@ -6,3 +6,10 @@ coverage
 pnpm-lock.yaml
 next-env.d.ts
 .github/modernize/.runtime/
+
+# Preserve the original Nexus handoff files.
+/docs/design/Crystal-People-Design-System.md
+/docs/design/FRONTEND-HANDOFF.md
+/docs/design/Nexus-original-asset-guide.md
+/docs/design/tokens.reference.css
+/public/brand/site.webmanifest
