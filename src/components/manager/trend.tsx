@@ -15,7 +15,13 @@ function consecutive(previous: string, next: string) {
   return date.toISOString().slice(0, 7) === next;
 }
 
-export function Trend({ points }: { points: Point[] }) {
+export function Trend({
+  points,
+  title = 'Average monthly rating',
+}: {
+  points: Point[];
+  title?: string;
+}) {
   const [hovered, setHovered] = useState<number | null>(null);
   const id = useId();
   const active = hovered === null ? null : points[hovered];
@@ -26,7 +32,7 @@ export function Trend({ points }: { points: Point[] }) {
     <section className="panel section-pad" aria-labelledby={id}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id={id} className="subheading">
-          Average monthly rating
+          {title}
         </h2>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground sm:gap-x-5 sm:text-[13px]">
           {categories.map(({ label, color }, index) => (
@@ -44,7 +50,7 @@ export function Trend({ points }: { points: Point[] }) {
         <Empty title="No ratings for this period">Submitted scores will appear here.</Empty>
       ) : (
         <div
-          className="relative mt-7 mr-4 mb-8 ml-9 h-[162px] sm:mr-6 sm:ml-12 sm:h-[170px]"
+          className="relative mt-7 mr-4 mb-8 ml-9 h-40.5 sm:mr-6 sm:ml-12 sm:h-42.5"
           onMouseLeave={() => setHovered(null)}
         >
           {[5, 4, 3, 2, 1].map((score) => (

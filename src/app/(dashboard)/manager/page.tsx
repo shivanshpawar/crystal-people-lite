@@ -33,7 +33,7 @@ function Metric({
   tone: string;
 }) {
   return (
-    <div className="panel flex min-h-[146px] flex-col justify-between gap-2 p-3.5 sm:p-5">
+    <div className="panel flex min-h-36.5 flex-col justify-between gap-2 p-3.5 sm:p-5">
       <div className="flex justify-between gap-1 text-[13px] text-muted-foreground sm:text-sm">
         {label}
         <Icon name={icon} className="hidden sm:block" />
@@ -43,7 +43,7 @@ function Metric({
       </p>
       <div className="flex gap-1" aria-hidden="true">
         {Array.from({ length: 8 }, (_, i) => (
-          <span key={i} className="h-[7px] flex-1 overflow-hidden rounded-full bg-muted">
+          <span key={i} className="h-1.75 flex-1 overflow-hidden rounded-full bg-muted">
             <span
               className={`block h-full rounded-full ${tone}`}
               style={{ width: Math.min(100, Math.max(0, (percent ?? 0) * 8 - i * 100)) + '%' }}
@@ -146,7 +146,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
               {data.pendingEmployees.slice(0, 3).map((employee) => (
                 <li className="flex flex-1 border-t border-border" key={employee.id}>
                   <Link
-                    className="group flex min-h-[72px] flex-1 items-center justify-between gap-2 py-3"
+                    className="group flex min-h-18 flex-1 items-center justify-between gap-2 py-3"
                     href={reviewLink(month, employee.id)}
                     aria-label={'Create review for ' + employee.fullName}
                   >

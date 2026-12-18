@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
+import { checkWorkspace, checkEmployee } from './workspace-checks.mjs';
 import { cleanup } from './review-fixture.mjs';
 
 const base = URL.parse(process.env.TEST_APP_URL || 'http://localhost:3000');
 const write = process.env.API_TEST_WRITE === 'fictional';
-const widths = [1920, 1440, 1280, 1024, 768, 390, 360];
+const widths = [1920, 1440, 1280, 1024, 768, 430, 390, 360, 320];
 const desktop = { width: 1440, height: 960 };
 const directory = '/api/manager/employees';
 const overview = '/api/manager/overview';
@@ -14,7 +15,7 @@ const history = (id) => directory + '/' + id + '/reviews';
 const performance = '/api/employee/reviews';
 const create = '/manager/reviews/new';
 const submission = '/api/manager/reviews';
-const output = 'artifacts/frontend';
+const output = 'artifacts/frontend/audit';
 let browser,
   page,
   active = 'Local configuration';
@@ -92,28 +93,39 @@ async function signIn(tab, account) {
   await tab.locator('#password').press('Enter');
   await tab.waitForURL(manager ? '**/manager' : '**/employee');
   await tab.locator('h1').waitFor();
+  const authCookies = (await tab.context().cookies(base.origin)).filter((cookie) =>
+    cookie.name.includes('-auth-token'),
+  );
+  assert.ok(authCookies.length > 0);
+  for (const cookie of authCookies) {
+    assert.ok(cookie.httpOnly);
+    assert.equal(cookie.sameSite, 'Lax');
+    if (base.protocol === 'https:') assert.ok(cookie.secure);
+  }
+  assert.ok(await tab.evaluate(() => !document.cookie.includes('-auth-token')));
 }
 async function signOut(tab) {
+  await button(/^Profile,/, tab).click();
   await button('Sign out', tab).click();
   await tab.waitForURL('**/login');
   assert.equal((await tab.request.get('/api/me')).status(), 401);
 }
 
-async function capture(screen) {
-  await test(screen + ' at seven viewport widths', async () => {
-    await page.mouse.move(0, 0);
-    await page.evaluate(() => window.scrollTo(0, 0));
+async function capture(screen, tab = page) {
+  await test(screen + ' at nine viewport widths', async () => {
+    await tab.mouse.move(0, 0);
+    await tab.evaluate(() => window.scrollTo(0, 0));
     for (const width of widths) {
       active = screen + ' at ' + width;
-      await page.setViewportSize({ width, height: width < 500 ? 800 : 960 });
-      await page.evaluate(async () => {
+      await tab.setViewportSize({ width, height: width < 500 ? 800 : 960 });
+      await tab.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all(Array.from(document.images, (img) => img.decode()));
         await new Promise((resolve) =>
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
         );
       });
-      const report = await page.evaluate(() => {
+      const report = await tab.evaluate(() => {
         const withinScreen = (element) => {
           const rect = element.getBoundingClientRect();
           return !rect.width || (rect.left >= -1 && rect.right <= innerWidth + 1);
@@ -122,7 +134,7 @@ async function capture(screen) {
           overflow: document.documentElement.scrollWidth - innerWidth,
           outside: [
             ...document.querySelectorAll(
-              'main .button,main .control,main .action,main svg,main .panel,table,main textarea,header button',
+              'main .button,main button,main .control,main .action,main svg,main .panel,table,main textarea,header button',
             ),
           ].filter((el) => !withinScreen(el)).length,
           inter:
@@ -133,10 +145,15 @@ async function capture(screen) {
           light: getComputedStyle(document.documentElement).colorScheme === 'light',
         };
       });
-      await page.screenshot({ path: output + '/' + screen + '-' + width + '.png', fullPage: true });
+      await tab.screenshot({ path: output + '/' + screen + '-' + width + '.png', fullPage: true });
       assert.deepEqual(report, { overflow: 0, outside: 0, inter: true, light: true });
+      if (screen === 'employees' && width === 320) {
+        const department = await tab.getByRole('combobox', { name: 'Department' }).boundingBox();
+        const status = await tab.getByRole('combobox', { name: 'Review status' }).boundingBox();
+        assert.ok(department.y + department.height <= status.y);
+      }
     }
-    await page.setViewportSize(desktop);
+    await tab.setViewportSize(desktop);
   });
 }
 
@@ -165,6 +182,11 @@ async function checkMetrics(data) {
 }
 
 async function checkLogin() {
+  await test('Anonymous employee access redirects to login', async () => {
+    await page.goto('/employee');
+    await page.waitForURL('**/login');
+    assert.equal(await page.locator('#workspace').count(), 0);
+  });
   await test('Anonymous manager access redirects to branded login', async () => {
     await page.goto('/manager/reviews');
     await page.waitForURL('**/login');
@@ -219,7 +241,7 @@ async function checkLogin() {
     await button('Sign in').click();
     await visible('Unable to sign in. Check your credentials and try again.');
   });
-  await test('Keyboard login, session refresh and authenticated redirect', async () => {
+  await test('Keyboard login, HttpOnly session cookies, refresh and authenticated redirect', async () => {
     await signIn(page, 'manager');
     await heading('Team overview');
     await page.reload();
@@ -318,6 +340,17 @@ async function checkOverview(data) {
 }
 
 async function checkDirectory(data, employees) {
+  const previous = data.trend.at(-2).month;
+  async function switchMonth(month) {
+    await selectedMonth().click();
+    if (month === data.month) await button('This month').click();
+    else {
+      if (previous.slice(0, 4) !== data.month.slice(0, 4)) await button('Previous year').click();
+      await button(monthName(month), page.getByRole('dialog')).click();
+    }
+    await page.waitForURL((url) => url.searchParams.get('month') === month);
+    await button('Review month, ' + monthName(month)).waitFor();
+  }
   const done = employees.find((item) => item.status === 'completed');
   const pending = employees.find((item) => item.status === 'pending');
   const search = page.getByRole('searchbox');
@@ -341,6 +374,16 @@ async function checkDirectory(data, employees) {
     }
   });
   await capture('employees');
+  await test('Directory month changes update employee actions and review links', async () => {
+    await switchMonth(previous);
+    const saved = link('View review for ' + pending.fullName);
+    await saved.waitFor();
+    const destination = new URL(await saved.getAttribute('href'), base.origin);
+    assert.equal(destination.searchParams.get('month'), previous);
+    assert.ok(destination.pathname.endsWith('/' + pending.id));
+    await switchMonth(data.month);
+    await link('Start review for ' + pending.fullName).waitFor();
+  });
   await test('Debounced case-insensitive name and employee code search', async () => {
     await search.fill(done.fullName.toUpperCase());
     await count(1);
@@ -409,6 +452,18 @@ async function checkDirectory(data, employees) {
       assert.ok(text.includes(value + ' / 5'));
     assert.ok(text.includes(latest.comment));
     assert.equal(await section.locator('time').getAttribute('datetime'), latest.createdAt);
+    const chart = page.getByRole('region', { name: 'Performance trend' });
+    for (const review of records.reviews.slice(0, 6)) {
+      const label =
+        monthName(review.reviewMonth) +
+        '. Output quality ' +
+        review.outputQuality +
+        ', Attendance ' +
+        review.attendance +
+        ', Teamwork ' +
+        review.teamwork;
+      await button(label, chart).waitFor();
+    }
     assert.equal(await page.locator('details').count(), records.reviews.length - 1);
     await page.locator('summary').first().click();
     assert.ok(
@@ -417,6 +472,15 @@ async function checkDirectory(data, employees) {
     await page.locator('summary').first().click();
   });
   await capture('performance');
+  await test('Selected review changes the featured month while retaining the latest entry', async () => {
+    await switchMonth(previous);
+    await visible('Selected review');
+    await heading(monthName(previous));
+    assert.ok((await page.locator('summary').first().innerText()).includes(monthName(data.month)));
+    await switchMonth(data.month);
+    await visible('Latest review');
+    await heading(monthName(data.month));
+  });
   await test('Changing employee shows the intended profile and creation action', async () => {
     await link('Back to employees').click();
     await link('Performance history for ' + pending.fullName).click();
@@ -439,6 +503,17 @@ async function checkDirectory(data, employees) {
     assert.ok(await button('Completed ' + data.completedReviews).isVisible());
   });
   await capture('reviews');
+  await test('Review month filters, completed totals and the empty pending queue', async () => {
+    await switchMonth(previous);
+    await button('Completed ' + employees.length).waitFor();
+    await button('Pending 0').click();
+    await visible('No pending reviews');
+    await count(0);
+    await button('All reviews ' + employees.length).click();
+    await count(employees.length);
+    await switchMonth(data.month);
+    await button('Pending ' + data.pendingReviews).waitFor();
+  });
   await test('Completed and pending queues with review search and links', async () => {
     await button(/^Completed /).click();
     await count(data.completedReviews);
@@ -479,6 +554,18 @@ async function checkForm(data, employees) {
   const completed = employees.find((entry) => entry.review);
   const submit = button('Submit review');
   const feedback = page.locator('#feedback');
+  await test('Review form month selection updates eligibility before scoring', async () => {
+    const previous = data.trend.at(-2).month;
+    await selectedMonth().click();
+    if (previous.slice(0, 4) !== data.month.slice(0, 4)) await button('Previous year').click();
+    await button(monthName(previous), page.getByRole('dialog')).click();
+    await page.getByText(/^A review already exists for this month/).waitFor();
+    assert.ok(await submit.isDisabled());
+    await selectedMonth().click();
+    await button('This month').click();
+    await feedback.waitFor();
+    assert.ok(await submit.isEnabled());
+  });
   await test('Completed reviews have a read-only link and no submission', async () => {
     await page.goto(reviewPath(completed.id, data.month));
     await page.getByText(/^A review already exists for this month/).waitFor();
@@ -512,6 +599,10 @@ async function checkForm(data, employees) {
     await submit.click();
     await visible('Enter feedback.');
     assert.equal(await page.getByText(/^Select a rating for/).count(), 3);
+    const invalid = page.getByRole('radio').first();
+    await page.locator('input[type=radio]:focus').waitFor();
+    assert.ok(await invalid.evaluate((input) => input.validity.valueMissing));
+    assert.equal(await invalid.getAttribute('aria-describedby'), 'outputQuality-error');
   });
   await test('Keyboard rating controls, focus rings and live overall rating', rate);
   await test('Trimmed Unicode feedback at and beyond 2,000 characters', async () => {
@@ -599,7 +690,8 @@ async function checkForm(data, employees) {
   await page.unroute('**' + submission);
 }
 
-async function checkEmployees(employee) {
+const workspaceChecks = { test, output, widths, desktop, simulatedDisconnects };
+async function checkEmployees(employee, month) {
   const target = await openSession();
   const other = await openSession();
   await test('Employee sessions stay separate and all manager pages redirect', async () => {
@@ -614,10 +706,36 @@ async function checkEmployees(employee) {
     ]) {
       await target.goto(path);
       await target.waitForURL('**/employee');
-      assert.equal(await target.locator('#workspace').count(), 0);
+      await target.getByRole('heading', { name: 'My performance' }).waitFor();
+      assert.equal(await target.getByRole('navigation', { name: 'Manager' }).count(), 0);
+      assert.equal(await target.locator('a[href^="/manager"]').count(), 0);
     }
     assert.equal((await api(target, performance)).employee.id, employee.id);
     assert.notEqual((await api(other, performance)).employee.id, employee.id);
+  });
+  const personal = await api(target, performance);
+  const colleague = await api(other, performance);
+  await checkEmployee(target, personal, month, { test, monthName });
+  await capture('employee', target);
+  await checkWorkspace(target, personal.employee, workspaceChecks);
+  await checkEmployee(other, colleague, month, { test, monthName });
+  await test('Employee accounts display only their own history and reject supplied identities', async () => {
+    for (const [tab, own, peer] of [
+      [target, personal, colleague],
+      [other, colleague, personal],
+    ]) {
+      assert.equal(await tab.getByText(peer.employee.employeeCode, { exact: true }).count(), 0);
+      assert.ok(
+        own.reviews.every(
+          (r) => r.employeeId === own.employee.id && !peer.reviews.some((p) => p.id === r.id),
+        ),
+      );
+      assert.equal(
+        (await tab.request.get(performance + '?employeeId=' + peer.employee.id)).status(),
+        400,
+      );
+      assert.equal((await tab.request.get(overview)).status(), 403);
+    }
   });
   return { target, other };
 }
@@ -692,6 +810,12 @@ async function checkSubmission(data, employee, { target, other }) {
     });
     await test('Only the intended employee receives the new review', async () => {
       assert.equal((await api(target, performance)).latestReview.id, review.id);
+      await target.reload();
+      await target.getByTestId('employee-review-status').getByText('Completed').waitFor();
+      await target
+        .getByRole('region', { name: /^Latest review/ })
+        .getByText(marker, { exact: true })
+        .waitFor();
       assert.ok((await api(other, performance)).reviews.every((record) => record.id !== review.id));
     });
   } finally {
@@ -729,17 +853,36 @@ try {
   // then block all unexpected review writes before opening any review forms.
   await page.context().route('**' + submission, (route) => route.fulfill({ status: 403 }));
   const data = await api(page, overview);
+  await test('Manager denied the employee workspace', async () => {
+    await page.goto('/employee');
+    await page.waitForURL('**/manager');
+    await heading('Team overview');
+    assert.equal(await page.getByRole('region', { name: 'My profile' }).count(), 0);
+  });
+  await checkWorkspace(page, await api(page, '/api/me'), workspaceChecks);
   await checkOverview(data);
   const { employees } = await api(page, directory);
   const employee = employees.find((item) => item.employeeCode === 'EMP013');
   await checkDirectory(data, employees);
   await checkForm(data, employees);
-  const sessions = await checkEmployees(employee);
+  const sessions = await checkEmployees(employee, data.month);
   if (write) await checkSubmission(data, employee, sessions);
   else
     console.log(
       '[SKIP] Live review submission, resulting UI updates and employee visibility require API_TEST_WRITE=fictional.',
     );
+  await test('Account change in another tab replaces stale employee data', async () => {
+    const stale = sessions.target;
+    const nextUser = await stale.context().newPage();
+    await nextUser.goto('/employee');
+    await signOut(nextUser);
+    await signIn(nextUser, 'employee001');
+    await stale.bringToFront();
+    await stale.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await stale.getByText('EMP001', { exact: true }).waitFor();
+    assert.equal(await stale.getByText('EMP013', { exact: true }).count(), 0);
+    await nextUser.close();
+  });
   await test('Employee logout and manager session isolation', async () => {
     await signOut(sessions.target);
     await signOut(sessions.other);
@@ -751,9 +894,17 @@ try {
   await secondTab.locator('#feedback').fill('Unsaved local feedback');
   await page.bringToFront();
   await test('Manager sign-out clears session and blocks protected routes', async () => {
+    await page.goto('/manager/employees');
+    await heading('Employees');
+    await page.goto('/manager/reviews');
+    await heading('Monthly reviews');
     await signOut(page);
+    await page.goBack();
+    await page.waitForURL('**/login');
+    assert.equal(await page.locator('#workspace').count(), 0);
     await page.goto('/manager/employees');
     await page.waitForURL('**/login');
+    assert.equal(await page.locator('#workspace').count(), 0);
   });
   await test('A second tab rechecks a signed-out session and hides the dirty form', async () => {
     await secondTab.bringToFront();
@@ -764,10 +915,13 @@ try {
   await test('No unexpected browser, hydration or resource errors', async () =>
     assert.deepEqual(unexpected, []));
 } catch (error) {
-  const line = error.stack?.match(/(?:verify-frontend\.mjs|\[eval\d*\]):(\d+)/)?.[1];
-  console.error('[FAIL] ' + active + ' (' + error.name + ', line ' + (line ?? 'unknown') + ')');
+  const source = error.stack?.match(
+    /(?:(?:verify-frontend|workspace-checks)\.mjs|\[eval\d*\]):\d+/,
+  )?.[0];
+  console.error('[FAIL] ' + active + ' (' + error.name + ', ' + (source ?? 'unknown') + ')');
   process.exitCode = 1;
 } finally {
   await browser?.close();
   console.log('Passed: ' + passed);
+  if (!process.exitCode) console.log('Skipped: ' + (write ? 0 : 4));
 }

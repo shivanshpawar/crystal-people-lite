@@ -44,7 +44,7 @@ export function MonthPicker({ value, current, onChange, field, disabled }: Props
       <dialog
         ref={dialog}
         aria-label="Choose review month"
-        className="m-auto w-[340px] max-w-[calc(100%-2rem)] rounded-dialog p-5"
+        className="m-auto w-85 max-w-[calc(100%-2rem)] rounded-dialog p-5"
         onClick={(event) => {
           if (event.target === event.currentTarget && !event.currentTarget.matches(':hover'))
             event.currentTarget.close();

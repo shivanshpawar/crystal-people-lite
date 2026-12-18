@@ -39,6 +39,16 @@ type IconName =
   | `${'overview' | 'employees' | 'reviews'}${'' | '-active'}`;
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {
+  // A CSS mask preserves the SVG silhouette and follows the button's text color.
+  if (name === 'sign-out') {
+    return (
+      <span
+        aria-hidden="true"
+        className="size-4.5 shrink-0 bg-current"
+        style={{ mask: "url('/icons/sign-out.svg') center / contain no-repeat" }}
+      />
+    );
+  }
   const size = name === 'right' || name === 'down' ? 14 : 18;
   return (
     <Image

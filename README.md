@@ -11,8 +11,9 @@ An employee performance management prototype for the Crystal Group developer hir
 | Step 3 — Authentication and Role-Based Authorization | Completed |
 | Step 4 — Backend REST API                            | Completed |
 | Step 5 — Manager frontend                            | Completed |
+| Step 6 — Employee frontend                           | Completed |
 
-Managers can track a review cycle, find employees, read feedback and submit monthly performance reviews. Six REST endpoints use verified Supabase sessions and PostgreSQL Row Level Security. The employee workspace shows the signed-in profile. Employees can retrieve their own reviews through the API.
+Managers can track a review cycle, find employees, read feedback and submit monthly performance reviews. Employees can check their own current review status, ratings, feedback and history. The application uses verified Supabase sessions, server-side role checks and PostgreSQL Row Level Security.
 
 ## Technology Stack
 
@@ -132,7 +133,9 @@ Fictional employee accounts run from `employee001@crystalpeople.example` through
 | `/manager/reviews/new`            | Redirect to `/login` | Review form            | Redirect to `/employee` |
 | `/employee`                       | Redirect to `/login` | Redirect to `/manager` | Employee workspace      |
 
-Both protected workspaces display the signed-in user's identity and provide a sign-out action.
+In either workspace, select the profile at the bottom of the sidebar to see the signed-in identity and **Sign out**. The avatar opens the same panel when the sidebar is collapsed. Press Escape to close the profile, then Escape again to close an open mobile drawer.
+
+When a tab becomes visible or a cached page is restored, the workspace hides its contents and closes open dialogs while it verifies the session. A connection failure offers a retry. A missing or changed identity returns through the sign-in route to resolve access again.
 
 ### Manager walkthrough
 
@@ -141,6 +144,12 @@ Both protected workspaces display the signed-in user's identity and provide a si
 3. Open **Reviews** for a queue with pending employees first. Use **View review** for completed entries or **Start review** to preselect an employee and month. Rate output quality, attendance and teamwork to preview the overall score, then enter feedback. **Submit review** creates an immutable record and opens its detail page. Use the automated opt-in below to test submission without changing the seeded baseline.
 
 All manager views accept `month=YYYY-MM` up to the current month in Asia/Kolkata. Lists also accept `search`, `department` and `status=pending|completed`. The form accepts `employeeId` as a UUID. Server Components load the initial authorized data from the existing services. Interactive filters and form requests use the same-origin API. No employee records are saved to local storage.
+
+### Employee walkthrough
+
+1. Sign in as an employee and open **My performance**. The profile shows the employee code, department and designation. Current review status follows the calendar month in Asia/Kolkata. The latest overall rating shows the month it belongs to, even when this month's review is pending.
+2. Check **Latest review** for the three category ratings, manager feedback and submission time in IST. The chart covers six calendar months and leaves unrated periods empty.
+3. Choose **Review history** and expand a month using the keyboard or pointer. The history is read-only. The server derives the employee ID from the authenticated session. Both the service query and database policies restrict reviews to that employee.
 
 ### Visual system
 
@@ -284,6 +293,8 @@ Row Level Security and restricted grants enforce access independently of the app
 
 Supabase Auth verifies credentials. Next.js Server Actions handle login and logout, and Zod validates login input on the server. Typed Supabase SSR clients manage cookie-based sessions.
 
+Server Actions and Proxy set session cookies with `HttpOnly` and `SameSite=Lax`. Configure `APP_ORIGIN` with the actual HTTPS origin to set `Secure`. The local default uses HTTP on localhost. Client components access protected data through server-rendered pages or same-origin requests and do not read session tokens. After changing the cookie policy, sign out and back in to replace older cookies.
+
 `src/proxy.ts` refreshes sessions on matched application routes. Server-side authentication utilities verify identity using `getUser()` and retrieve the user's role from the protected `profiles` table. Protected pages enforce role requirements independently of Proxy and the shared dashboard layout.
 
 Roles are not trusted from browser state or client input. Login errors do not disclose whether an account exists, and role redirects use predefined destinations. Normal application requests use the publishable key and the authenticated user's session, preserving RLS enforcement.
@@ -292,18 +303,20 @@ Logout clears the current session using Supabase's local sign-out scope. Previou
 
 ## Verification
 
-### Step 5 results
+### Frontend audit results
 
-The local production build passed **138 automated checks** on 18 December 2026. Both opt-in suites ran against the original fictional dataset. The final runs had zero failures and zero skips.
+On 18 December 2026, **165 checks passed** across the four suites below using the seeded fictional project and a local Next.js production build. These counts use one full run per suite. Neither opt-in run had failures or skips.
 
 | Suite                            | Passed |
 | -------------------------------- | -----: |
 | Database and RLS                 |  15/15 |
 | Authentication                   |  14/14 |
 | REST API with temporary creation |  63/63 |
-| Chrome with temporary submission |  46/46 |
+| Chrome with temporary submission |  73/73 |
 
-Each temporary review was removed by its exact ID and test marker. Database verification confirmed 112 reviews after cleanup. The overview returned to 12 completed and 8 pending reviews out of 20 employees for December 2026. Formatting, strict lint, TypeScript and the production build passed. The development and production servers both served the branded login and redirected anonymous manager requests to it.
+The API and browser runs each created one temporary review and removed it by its exact ID and marker. After each cleanup the original history and overview matched, and database verification confirmed 112 reviews. December 2026 returned to 12 completed and 8 pending reviews out of 20 employees. The separate checks without write permission skip five API checks and four browser checks.
+
+Formatting, strict lint, TypeScript and the production build passed. Both roles signed in and out on the local development and production servers. At 125% and 150% Chrome zoom, the sidebar and header dividers aligned in both sidebar states for each role.
 
 ### Database tests
 
@@ -367,7 +380,9 @@ pnpm start
 pnpm frontend:verify
 ```
 
-The default suite blocks live review creation. It signs in through the UI, compares rendered data to authenticated HTTP responses, and checks route access, search, filters, navigation, ratings, keyboard focus and sign-out across tabs. Intercepted requests exercise empty prior reviews, retry, slow submissions, network loss and error handling. It saves local screenshots under `artifacts/frontend/` at widths of 1920, 1440, 1280, 1024, 768, 390 and 360 pixels. Screenshots include fictional personnel information and are ignored by Git.
+The default suite blocks live review creation and skips four checks that require a temporary submission. It signs in a manager and two employees through the UI. Checks compare rendered results to authenticated API responses, exercise filters, charts, history and form validation, and verify route restrictions, account switching and logout across tabs. Intercepted requests exercise empty prior reviews, retry, slow submissions, network loss and error handling.
+
+Chrome measures sidebar and header positions, checks keyboard focus and profile interactions, and captures the login and both workspaces at widths of 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 pixels. Local screenshots in `artifacts/frontend/audit/` include fictional personnel information and are ignored by Git.
 
 To include a real browser submission, obtain permission for one temporary review and its cleanup in the fictional test project. Run separately from the API mutation test. Match `TEST_APP_URL` and `APP_ORIGIN` if using a custom loopback address. The browser suite checks the unused EMP013 month, HTTP 201, updated views and employee isolation. The same local Node cleanup helper removes only the marked review and the suite compares the restored history and overview with their original values.
 
@@ -411,7 +426,7 @@ ESLint 9.39.5 is [end of life](https://eslint.org/version-support/) and is retai
 | `pnpm db:verify`       | Verify database authorization and constraints        |
 | `pnpm auth:verify`     | Verify authentication and anonymous route protection |
 | `pnpm api:verify`      | Test REST endpoints with independent SSR sessions    |
-| `pnpm frontend:verify` | Exercise the login and manager flows in Chrome       |
+| `pnpm frontend:verify` | Exercise login and both workspaces in Chrome         |
 
 ## Project Structure
 
@@ -426,8 +441,9 @@ src/
     page.tsx                 # Authentication-aware entry point
   components/
     auth/                    # Login form and logout button
+    employee/                # Personal dashboard, history and navigation
     manager/                 # Navigation, filters, reviews, chart and shared controls
-    ui/                      # Approved logos and icons
+    ui/                      # Shared workspace shell, profile, logos and icons
   lib/
     api/                     # Browser client, JSON responses, request checks and authorization
     performance.ts           # Review dates, links and display formatting
@@ -444,6 +460,7 @@ scripts/
   verify-auth.mjs
   verify-api.mjs
   verify-frontend.mjs
+  workspace-checks.mjs       # Shared layout and employee browser checks
   review-fixture.mjs         # Opt-in cleanup for the two verification scripts
 docs/design/                 # Design system, handoff and reference images
 public/                      # Brand assets and interface icons
@@ -469,7 +486,7 @@ pnpm dlx supabase gen types typescript --project-id $ProjectRef --schema public 
 
 This evaluation prototype uses fictional employee information and performance records. The authorization model assumes one manager responsible for all employees. The shared employee password is only for demonstration accounts in an isolated project.
 
-The employee UI is limited to the existing authenticated workspace. Crystal Insights, deployment and offline support are outside this milestone. Reviews have no draft, update or delete workflow. The directory is designed for the small fictional dataset. Browser verification targets Chrome and does not constitute a formal WCAG audit.
+Reviews have no draft, update or delete workflow. The directory is designed for the small fictional dataset. Browser verification targets desktop Chrome at multiple viewport sizes. Physical mobile devices, other browsers and formal WCAG conformance are outside this verification.
 
 Keep confidential assignment documents, environment secrets and privileged credentials out of version control.
 

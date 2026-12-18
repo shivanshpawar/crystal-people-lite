@@ -4,6 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
 import { getSupabaseConfig } from './config';
+import { sessionCookieOptions } from './session-cookies';
 
 import type { Database } from '@/types/database.types';
 
@@ -13,6 +14,7 @@ export async function createClient() {
   const { url, publishableKey } = getSupabaseConfig();
 
   return createServerClient<Database>(url, publishableKey, {
+    cookieOptions: sessionCookieOptions(),
     cookies: {
       getAll() {
         return cookieStore.getAll();

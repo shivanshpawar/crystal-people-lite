@@ -148,7 +148,7 @@ export function ReviewForm({
     if (!input.success || !selected || selected.status !== 'pending') {
       const form = event.currentTarget;
       requestAnimationFrame(() =>
-        form.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid] input')?.focus(),
+        form.querySelector<HTMLElement>('[aria-invalid="true"], input:invalid')?.focus(),
       );
       return;
     }
@@ -257,12 +257,7 @@ export function ReviewForm({
               {categories.map(({ key, label }) => {
                 const missing = attempted && !scores[key];
                 return (
-                  <fieldset
-                    key={key}
-                    className="min-w-0"
-                    disabled={submitting}
-                    data-invalid={missing || undefined}
-                  >
+                  <fieldset key={key} className="min-w-0" disabled={submitting}>
                     <legend className="mb-2.5 w-full text-base font-semibold tracking-tight">
                       {label}
                     </legend>
@@ -275,6 +270,7 @@ export function ReviewForm({
                             name={key}
                             value={score}
                             required
+                            aria-describedby={missing ? key + '-error' : undefined}
                             checked={scores[key] === score}
                             onChange={() => setScores({ ...scores, [key]: score })}
                           />
@@ -285,14 +281,14 @@ export function ReviewForm({
                       ))}
                     </div>
                     {missing && (
-                      <p className="mt-1 text-sm text-error">
+                      <p id={key + '-error'} className="mt-1 text-sm text-error">
                         Select a rating for {label.toLowerCase()}.
                       </p>
                     )}
                   </fieldset>
                 );
               })}
-              <div className="flex items-center justify-between rounded-control bg-background px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-control bg-background px-4 py-3">
                 <span className="font-medium">Overall rating</span>
                 <output className="font-semibold" aria-live="polite">
                   {average === null ? 'Rate all three areas' : rating(average)}

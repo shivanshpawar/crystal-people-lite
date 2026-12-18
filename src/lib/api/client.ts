@@ -23,10 +23,19 @@ export class RequestError extends Error {
 
 let redirecting = false;
 
+export function hideWorkspace() {
+  const workspace = document.getElementById('workspace');
+  // Modal dialogs live in the browser's top layer, above their hidden parent.
+  workspace
+    ?.querySelectorAll<HTMLDialogElement>('dialog[open]')
+    .forEach((dialog) => dialog.close());
+  workspace?.setAttribute('hidden', '');
+}
+
 export function leaveWorkspace() {
   if (redirecting) return;
   redirecting = true;
-  document.getElementById('workspace')?.setAttribute('hidden', '');
+  hideWorkspace();
   window.location.replace('/login');
 }
 

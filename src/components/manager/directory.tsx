@@ -198,7 +198,7 @@ export function Directory({ initial, summary }: { initial: EmployeeDirectory; su
           </div>
         )}
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <label className="relative flex w-full min-w-0 items-center md:mr-auto md:max-w-[348px] md:flex-1">
+          <label className="relative flex w-full min-w-0 items-center md:mr-auto md:max-w-87 md:flex-1">
             <span className="sr-only">Search employees</span>
             <Icon name="search" className="pointer-events-none absolute left-3.5" />
             <input
@@ -218,13 +218,13 @@ export function Directory({ initial, summary }: { initial: EmployeeDirectory; su
           {(filtered || draft) && (
             <button
               type="button"
-              className="action order-last text-[13px] text-muted-foreground sm:order-none"
+              className="action order-last text-[13px] text-muted-foreground sm:order-0"
               onClick={reset}
             >
               Clear filters
             </button>
           )}
-          <label className="relative flex min-w-0 flex-1 items-center sm:flex-none">
+          <label className="relative flex w-full min-w-0 items-center min-[360px]:flex-1 sm:w-auto sm:flex-none">
             <span className="sr-only">Department</span>
             <Icon
               name="sliders"
@@ -244,7 +244,7 @@ export function Directory({ initial, summary }: { initial: EmployeeDirectory; su
           {!summary && (
             <select
               aria-label="Review status"
-              className="control w-auto max-w-[45%] border-border px-2 text-[13px]"
+              className="control border-border px-2 text-[13px] min-[360px]:w-auto min-[360px]:max-w-[45%]"
               value={status}
               onChange={(e) => update('status', e.target.value)}
             >

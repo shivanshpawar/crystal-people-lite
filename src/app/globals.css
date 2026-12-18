@@ -3,6 +3,7 @@
 :root {
   color-scheme: light;
   --cp-brand: #0a0a0a;
+  --cp-header-height: 4rem;
   --cp-background: #f7f8fa;
   --cp-surface: #ffffff;
   --cp-muted: #f0f2f5;
@@ -58,7 +59,7 @@
 
 @layer base {
   html {
-    scroll-padding-top: 80px;
+    scroll-padding-top: calc(var(--cp-header-height) + 1rem);
   }
   html:has(dialog[open]) {
     overflow: hidden;
@@ -99,6 +100,10 @@
 }
 
 @layer components {
+  .workspace-bar {
+    @apply flex items-center border-b border-border bg-surface;
+    height: calc(var(--cp-header-height) + 1px);
+  }
   .panel {
     @apply min-w-0 rounded-card border border-border bg-surface;
   }
@@ -109,10 +114,10 @@
     @apply text-[25px] leading-8 font-bold tracking-[-.03em] sm:text-[28px] sm:leading-9;
   }
   .subheading {
-    @apply text-lg leading-6 font-semibold tracking-[-.025em] sm:text-xl sm:leading-7;
+    @apply text-lg leading-6 font-semibold tracking-tight sm:text-xl sm:leading-7;
   }
   .caption {
-    @apply text-xs leading-[18px] text-muted-foreground;
+    @apply text-xs leading-4.5 text-muted-foreground;
   }
   .label {
     @apply block text-sm leading-5 font-semibold;
@@ -148,11 +153,45 @@
   .control[aria-invalid='true'] {
     @apply border-error;
   }
+  select.control:focus-visible {
+    outline-color: var(--cp-brand);
+  }
+  @supports (appearance: base-select) {
+    select.control,
+    select.control::picker(select) {
+      appearance: base-select;
+    }
+    select.control {
+      @apply items-center text-sm;
+    }
+    select.control::picker-icon {
+      @apply text-xs;
+    }
+    select.control::picker(select) {
+      @apply overflow-y-auto rounded-control border border-border bg-surface p-1 shadow-md;
+      width: max(anchor-size(width), 9.5rem);
+      max-width: calc(100vw - 2rem);
+      max-height: min(14.25rem, 40dvh);
+      margin-block: 4px;
+    }
+    select.control option {
+      @apply min-h-11 rounded-md px-2 whitespace-normal;
+    }
+    select.control option:enabled:hover,
+    select.control:not(:has(option:enabled:hover)) option:enabled:focus,
+    select.control:not(:has(option:enabled:is(:hover, :focus))) option:checked {
+      @apply bg-brand text-white;
+    }
+    select.control option:focus-visible {
+      outline: 2px solid var(--cp-surface);
+      outline-offset: -4px;
+    }
+  }
   .feedback {
     @apply rounded-control bg-error-bg px-4 py-3 text-sm text-error;
   }
   .badge {
-    @apply inline-flex min-h-[26px] items-center justify-center rounded-full px-3 text-xs font-semibold;
+    @apply inline-flex min-h-6.5 items-center justify-center rounded-full px-3 text-xs font-semibold;
   }
   .stack {
     @apply flex min-w-0 flex-col gap-5;
@@ -168,7 +207,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }

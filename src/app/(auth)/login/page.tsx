@@ -15,10 +15,10 @@ export default async function LoginPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-8">
       <section
-        className="panel flex w-full max-w-[432px] flex-col gap-6 p-6 sm:p-[35px]"
+        className="panel flex w-full max-w-108 flex-col gap-6 p-6 sm:p-8.75"
         aria-labelledby="welcome"
       >
-        <div className="flex h-[68px] items-center justify-center">
+        <div className="flex h-17 items-center justify-center">
           <Brand variant="primary" />
         </div>
         <header className="text-center">

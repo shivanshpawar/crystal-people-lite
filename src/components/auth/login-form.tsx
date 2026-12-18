@@ -34,7 +34,7 @@ export function LoginForm() {
                 name={field}
                 type={password ? (visible ? 'text' : 'password') : 'email'}
                 autoComplete={password ? 'current-password' : 'username'}
-                placeholder={password ? 'Enter your password' : 'name@company.com'}
+                placeholder={password ? 'Enter password' : 'name@company.com'}
                 required
                 maxLength={password ? 256 : 254}
                 disabled={pending}
@@ -45,7 +45,7 @@ export function LoginForm() {
                 })}
                 aria-invalid={!!message}
                 aria-describedby={message ? field + '-error' : undefined}
-                className="control h-12 pr-12 pl-11"
+                className={`control h-12 pl-11 ${password ? 'pr-14' : ''}`}
               />
               {password && (
                 <button

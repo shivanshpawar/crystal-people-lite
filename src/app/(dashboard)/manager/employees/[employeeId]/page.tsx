@@ -122,7 +122,7 @@ export default async function EmployeeDetail({ params, searchParams }: Props) {
             </div>
             <ReviewContent review={featured} />
           </section>
-          <Trend points={points} />
+          <Trend points={points} title="Performance trend" />
           {remaining.length > 0 && (
             <section className="panel section-pad">
               <h2 className="subheading mb-3">Review history</h2>
