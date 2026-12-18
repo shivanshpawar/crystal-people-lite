@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
 import { createServerClient, parseCookieHeader, serializeCookieHeader } from '@supabase/ssr';
-import { createClient } from '@supabase/supabase-js';
+import { cleanup } from './review-fixture.mjs';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -215,35 +215,6 @@ function checkOverview(metrics, list) {
   }
   for (const [key, value] of Object.entries(metrics.trend.at(-1)))
     assert.equal(value, metrics[key]);
-}
-
-// Only this cleanup routine has privileged access. A lost POST response can still
-// be matched by its unpredictable marker and the exact verified participants/month.
-async function cleanup(reviewId, employeeId, managerId, month, marker) {
-  const admin = createClient(url, process.env.SUPABASE_SECRET_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-  const match = {
-    employee_id: employeeId,
-    manager_id: managerId,
-    review_month: month + '-01',
-    comment: marker,
-  };
-  const found = await admin.from('reviews').select('id').match(match).maybeSingle();
-  assert.ifError(found.error);
-  if (!reviewId && !found.data) return;
-  if (reviewId) assert.equal(found.data?.id, reviewId);
-  const id = found.data.id;
-  const removed = await admin
-    .from('reviews')
-    .delete()
-    .eq('id', id)
-    .match(match)
-    .select('id')
-    .single();
-  assert.ifError(removed.error);
-  assert.equal(removed.data.id, id);
-  console.log('[FIXTURE] Removed only the temporary review.');
 }
 
 async function verifyCreation(manager, employee, other, metrics, list, before, otherBefore) {

@@ -1,24 +1,27 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
-
+import '@fontsource-variable/inter';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
-
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_ORIGIN || 'http://localhost:3000'),
   title: {
-    default: 'Crystal People',
-    template: '%s | Crystal People',
+    default: 'Crystal People (Lite)',
+    template: '%s | Crystal People (Lite)',
   },
   description: 'A prototype for monthly employee performance reviews and feedback.',
+  icons: {
+    icon: [
+      { url: '/brand/favicon.ico', sizes: '16x16 32x32 48x48 64x64' },
+      { url: '/brand/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
+    ],
+    apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180' }],
+  },
+  openGraph: {
+    images: [
+      { url: '/brand/share-card-1200.png', width: 1200, height: 630, alt: 'Crystal People' },
+    ],
+  },
+  manifest: '/brand/site.webmanifest',
 };
 
 export default function RootLayout({
@@ -28,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>{children}</body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

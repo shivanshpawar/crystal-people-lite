@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/artifacts/frontend/
 
 # next.js
 /.next/

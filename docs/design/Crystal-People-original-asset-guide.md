@@ -1,5 +1,5 @@
-# Crystal People — Brand Asset Guide
-Open [Crystal-People-brand-preview.png](Crystal-People-brand-preview.png) for the export preview. The original concept and production assets are supplied separately in the approved Crystal People brand assets package. The emblem and lettering have been redrawn as vectors. Small differences in curves and spacing are intentional. No font installation is needed.
+# Crystal People Brand Assets
+Open [Crystal-People-brand-preview.png](Crystal-People-brand-preview.png) for the export preview. The approved Crystal People Brand Assets are in [public/brand](../../public/brand/). The emblem and lettering have been redrawn as vectors. Small differences in curves and spacing are intentional. No font installation is needed.
 
 ## Choose a file
 - Use logos/primary-black.svg on light surfaces and primary-white.svg on dark surfaces. Both are transparent. The on-black and on-white variants include backgrounds.

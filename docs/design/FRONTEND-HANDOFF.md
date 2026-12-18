@@ -4,7 +4,7 @@ These are the approved brand assets and visual specifications for the Crystal Pe
 
 ## Install in the existing Next.js project
 
-This ZIP contains the design documentation and reference images only. Extract it into a temporary directory and merge its `docs/design/` directory into the existing repository. Obtain the actual production logo and icon files from the separate approved Crystal People brand assets package and place its web assets in `public/brand/`. Do not overwrite application source or the project's main README. The reference images are documentation-only. No Git staging, commits or pushes are included.
+This ZIP contains the design documentation and reference images only. Extract it into a temporary directory and merge its `docs/design/` directory into the existing repository. Obtain the actual production logo and icon files from the separate approved Crystal People Brand Assets package and place its web assets in `public/brand/`. Do not overwrite application source or the project's main README. The reference images are documentation-only. No Git staging, commits or pushes are included.
 
 From the project root in PowerShell (replace the path with the extracted documentation ZIP directory):
 
@@ -27,7 +27,7 @@ Figma canvas verified: five V2 screens and Crystal People local components. Use 
 - [Overview](https://www.figma.com/design/xYAWrsZyUwFM8EhWRNQdhW/Crystal-People-Final-Design-V2?node-id=4-110)
 - [Employees](https://www.figma.com/design/xYAWrsZyUwFM8EhWRNQdhW/Crystal-People-Final-Design-V2?node-id=4-394)
 - [Reviews](https://www.figma.com/design/xYAWrsZyUwFM8EhWRNQdhW/Crystal-People-Final-Design-V2?node-id=4-632)
-- [AI insights](https://www.figma.com/design/xYAWrsZyUwFM8EhWRNQdhW/Crystal-People-Final-Design-V2?node-id=4-793)
+- [Crystal Insights](https://www.figma.com/design/xYAWrsZyUwFM8EhWRNQdhW/Crystal-People-Final-Design-V2?node-id=4-793) (reference only)
 - [Crystal People local components](https://www.figma.com/design/xYAWrsZyUwFM8EhWRNQdhW/Crystal-People-Final-Design-V2?node-id=4-2)
 
 Figma values and names are illustrative, not live records. Use real database queries and the current user's permissions. Replace mock ratings, dates, employee names and counts with actual values. Do not implement draft/due-soon status, deadlines, recruitment, payroll, export actions or other unsupported features merely because they appear in a mockup. Employee views must be adapted to their authorized personal performance data.

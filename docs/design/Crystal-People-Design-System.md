@@ -1,4 +1,4 @@
-# Crystal People — Design System v1.0
+# Crystal People Design System v1.0
 
 > Frontend design specification for the Crystal People hiring assignment. Use this document as the single source of truth for visual implementation. Light mode only.
 
@@ -12,14 +12,14 @@ Crystal People is an internal employee performance management application for Cr
 - Collapsed navigation: standalone Crystal People symbol.
 - Favicon: white Crystal People symbol on black.
 - Direction: premium, minimal, precise, enterprise SaaS.
-- Use the existing brand assets from the separate Crystal People brand assets package; verify actual filenames before importing.
+- Use the approved Crystal People Brand Assets in `public/brand/`.
 - This is a proposed assignment identity, not an officially approved corporate brand system.
 
 ## 2. Non-negotiable visual rules
 
 - Light mode exclusively. Set `color-scheme: light`; do not implement a theme toggle, dark theme provider, dark variants or automatic system-theme switching.
 - Use black for primary actions, white for surfaces and cool neutral gray for hierarchy.
-- Reserve semantic colors for statuses, errors, charts and AI insights.
+- Reserve semantic colors for statuses, errors, charts and Crystal Insights.
 - No decorative gradients, glassmorphism, neon, excessive shadows, oversized cards or gratuitous animation.
 - Favor consistent alignment, generous but efficient whitespace, and clear information hierarchy.
 - Keep the assignment's actual functionality, permissions and data model authoritative. This document does not expand product scope.
@@ -143,7 +143,7 @@ Identity header with avatar and relevant metadata. Organize information into sec
 ### Performance reviews
 Structured form with labeled sections, rating controls and feedback text areas according to the actual review schema. Show selected ratings explicitly, validation near fields and a clear submit action. Display draft/save controls only if implemented. Distinguish editable and submitted states. Confirm consequential submission if appropriate.
 
-### AI insights
+### Crystal Insights
 Use a restrained purple-tinted panel or badge, labeled AI-generated. Keep generated suggestions separate from human-entered feedback. Provide loading, unavailable and retry states. Never imply AI output is a verified employee assessment; human review remains necessary. Do not introduce additional AI functionality beyond the approved scope.
 
 ### Analytics (if in scope)

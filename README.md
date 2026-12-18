@@ -10,8 +10,9 @@ An employee performance management prototype for the Crystal Group developer hir
 | Step 2 — Database and Seed Data                      | Completed |
 | Step 3 — Authentication and Role-Based Authorization | Completed |
 | Step 4 — Backend REST API                            | Completed |
+| Step 5 — Manager frontend                            | Completed |
 
-The application provides email/password authentication, cookie-based sessions and six REST endpoints backed by Supabase PostgreSQL. Managers can query completion metrics, search employees, read review histories and submit monthly reviews. Employees can read their own performance history. The existing workspace pages display authenticated profiles.
+Managers can track a review cycle, find employees, read feedback and submit monthly performance reviews. Six REST endpoints use verified Supabase sessions and PostgreSQL Row Level Security. The employee workspace shows the signed-in profile. Employees can retrieve their own reviews through the API.
 
 ## Technology Stack
 
@@ -19,7 +20,8 @@ The application provides email/password authentication, cookie-based sessions an
 - Supabase PostgreSQL, Supabase Auth, `@supabase/supabase-js` and `@supabase/ssr`
 - Zod for login, API query and review validation
 - Node.js 24.x, pnpm 10.34.9 and Git
-- ESLint and Prettier
+- Locally served Inter from `@fontsource-variable/inter` and SVG charts
+- ESLint, Prettier and `playwright-core` with installed Google Chrome for browser tests
 
 ## Local Setup
 
@@ -72,7 +74,7 @@ Choose distinct manager and employee passwords of at least 12 characters. Replac
 pnpm db:seed-users
 ```
 
-The script provisions one manager and twenty employees with confirmed authentication accounts and corresponding profiles. Existing accounts are reused; their passwords are not automatically reset. If using an existing database, use its actual account passwords for verification.
+The script provisions one manager and twenty employees with confirmed authentication accounts and corresponding profiles. Existing accounts retain their passwords. If using an existing database, use its actual account passwords for verification.
 
 The secret key is used only by local provisioning and opt-in test cleanup. Keep it out of the application, browser code, commits and deployment settings. Both local environment files must remain untracked.
 
@@ -83,7 +85,7 @@ In the Supabase SQL Editor, execute the contents of these files in order:
 1. `supabase/seed.sql`
 2. `supabase/verify.sql`
 
-The first file creates fictional monthly reviews; the second inspects database integrity and configuration. Existing monthly reviews are not overwritten by the seed script.
+The first file creates fictional monthly reviews. The second inspects database integrity and configuration. The seed script preserves existing monthly reviews.
 
 From the repository root, run:
 
@@ -115,18 +117,36 @@ Review submissions trust `http://localhost:3000` by default. For a different ori
 | Employee | `employee001@crystalpeople.example` | Value of `DEMO_EMPLOYEE_PASSWORD` |
 | Employee | `employee002@crystalpeople.example` | Value of `DEMO_EMPLOYEE_PASSWORD` |
 
-Employee accounts follow the pattern `employee001@crystalpeople.example` through `employee020@crystalpeople.example`. Use the passwords chosen during local provisioning. These are fictional accounts, not actual company email addresses.
+Fictional employee accounts run from `employee001@crystalpeople.example` through `employee020@crystalpeople.example`. Use the passwords chosen during local provisioning.
 
 ## Application Routes
 
-| Route       | Anonymous user       | Manager                | Employee                |
-| ----------- | -------------------- | ---------------------- | ----------------------- |
-| `/`         | Redirect to `/login` | Redirect to `/manager` | Redirect to `/employee` |
-| `/login`    | Login form           | Redirect to `/manager` | Redirect to `/employee` |
-| `/manager`  | Redirect to `/login` | Manager workspace      | Redirect to `/employee` |
-| `/employee` | Redirect to `/login` | Redirect to `/manager` | Employee workspace      |
+| Route                             | Anonymous user       | Manager                | Employee                |
+| --------------------------------- | -------------------- | ---------------------- | ----------------------- |
+| `/`                               | Redirect to `/login` | Redirect to `/manager` | Redirect to `/employee` |
+| `/login`                          | Login form           | Redirect to `/manager` | Redirect to `/employee` |
+| `/manager`                        | Redirect to `/login` | Review cycle overview  | Redirect to `/employee` |
+| `/manager/employees`              | Redirect to `/login` | Employee directory     | Redirect to `/employee` |
+| `/manager/employees/[employeeId]` | Redirect to `/login` | Employee performance   | Redirect to `/employee` |
+| `/manager/reviews`                | Redirect to `/login` | Monthly review queue   | Redirect to `/employee` |
+| `/manager/reviews/new`            | Redirect to `/login` | Review form            | Redirect to `/employee` |
+| `/employee`                       | Redirect to `/login` | Redirect to `/manager` | Employee workspace      |
 
-Both protected workspaces display the signed-in user's profile and provide a sign-out action.
+Both protected workspaces display the signed-in user's identity and provide a sign-out action.
+
+### Manager walkthrough
+
+1. Sign in as the fictional manager. Compare the current completion rate, pending queue and category averages with the previous month. The six-month chart exposes scores on hover, touch or keyboard focus. Missing ratings leave gaps.
+2. Open **Employees**. Search by name or employee code and combine department and review status filters. Open a name for the latest or selected review, dated feedback and expandable monthly history.
+3. Open **Reviews** for a queue with pending employees first. Use **View review** for completed entries or **Start review** to preselect an employee and month. Rate output quality, attendance and teamwork to preview the overall score, then enter feedback. **Submit review** creates an immutable record and opens its detail page. Use the automated opt-in below to test submission without changing the seeded baseline.
+
+All manager views accept `month=YYYY-MM` up to the current month in Asia/Kolkata. Lists also accept `search`, `department` and `status=pending|completed`. The form accepts `employeeId` as a UUID. Server Components load the initial authorized data from the existing services. Interactive filters and form requests use the same-origin API. No employee records are saved to local storage.
+
+### Visual system
+
+The [Crystal People Design System](docs/design/Crystal-People-Design-System.md) and [V2 handoff](docs/design/FRONTEND-HANDOFF.md) define the light palette, typography and composition. [Global styles](src/app/globals.css) expose Tailwind tokens and shared controls. [Crystal People Brand Assets](public/brand/) supply the sign-in logo, sidebar wordmark, compact symbol, favicons, Apple icon, share image and manifest. Interface icons live in `public/icons/`.
+
+Desktop navigation collapses to an icon rail. Smaller screens use a modal drawer. Employee rows become cards below 768px. The interface includes keyboard controls, focus styles, reduced-motion rules, error recovery and text labels for status and chart values.
 
 ## REST API
 
@@ -272,13 +292,26 @@ Logout clears the current session using Supabase's local sign-out scope. Previou
 
 ## Verification
 
+### Step 5 results
+
+The local production build passed **138 automated checks** on 18 December 2026. Both opt-in suites ran against the original fictional dataset. The final runs had zero failures and zero skips.
+
+| Suite                            | Passed |
+| -------------------------------- | -----: |
+| Database and RLS                 |  15/15 |
+| Authentication                   |  14/14 |
+| REST API with temporary creation |  63/63 |
+| Chrome with temporary submission |  46/46 |
+
+Each temporary review was removed by its exact ID and test marker. Database verification confirmed 112 reviews after cleanup. The overview returned to 12 completed and 8 pending reviews out of 20 employees for December 2026. Formatting, strict lint, TypeScript and the production build passed. The development and production servers both served the branded login and redirected anonymous manager requests to it.
+
 ### Database tests
 
 ```powershell
 pnpm db:verify
 ```
 
-All 15 database verification checks passed during Step 2. The suite covers anonymous access restrictions, manager and employee authentication, profile and review visibility, cross-employee isolation, role escalation, unauthorized review mutations, duplicate reviews and invalid ratings.
+The suite covers anonymous access restrictions, manager and employee authentication, profile and review visibility, cross-employee isolation, role escalation, unauthorized review mutations, duplicate reviews and invalid ratings.
 
 ### Authentication tests
 
@@ -294,16 +327,7 @@ Expected success marker:
 ===== AUTH VERIFICATION PASSED =====
 ```
 
-The automated suite covers 14 checks: anonymous route redirects, login page availability, invalid credentials, manager and employee identity and database roles, employee isolation from the manager profile, and local SDK session termination.
-
-The suite does not exercise authenticated browser cookies or the login form itself. To inspect these behaviors, use a normal browser window for the manager and a private window for an employee:
-
-1. Visit `/`, `/manager` and `/employee` while signed out; confirm redirection to `/login`.
-2. Submit incorrect credentials and confirm a generic error.
-3. Sign in as each role and confirm the appropriate workspace and profile.
-4. Refresh each workspace and confirm session persistence.
-5. Attempt to access the other role's route and `/login`; confirm redirection to the correct workspace.
-6. Sign out in one window, revisit its protected route and confirm access is denied. Verify the separate session remains authenticated.
+The suite covers anonymous route redirects, login page availability, invalid credentials, manager and employee identity, database roles, employee isolation from the manager profile and local SDK session termination. The separate browser suite exercises the sign-in form, cookie persistence and sign-out across tabs.
 
 ### API tests
 
@@ -315,7 +339,7 @@ pnpm api:verify
 
 The verifier signs in one manager and two employees using the publishable key and demo passwords. Independent cookie jars carry the sessions through HTTP requests and accept refreshed cookies. Checks cover access controls, response fields, private caching, search and filters, ratings, history, validation and duplicate handling. Negative submission tests use an existing employee-month where possible. By default the five temporary review checks are skipped.
 
-To run the full suite, first confirm the app and verification shell use the same fictional test project with the original seed data. The local verifier requires `SUPABASE_SECRET_KEY` only to clean up the temporary review. Enable writes for this run only.
+To run the full suite, first confirm the app and verification shell use the same fictional test project with the original seed data. Obtain permission to create and remove one marked review. The local verifier requires `SUPABASE_SECRET_KEY` only for cleanup. Enable writes for this run only.
 
 ```powershell
 pnpm db:verify
@@ -329,6 +353,34 @@ pnpm db:verify
 ```
 
 The test checks that EMP013 has no review for the current month, creates one through the manager API, verifies visibility and metrics, then removes the exact marked record in a `finally` block. Cleanup matches the review ID, employee ID, manager ID, normalized month and a random test marker. The verifier checks that history and metrics return to their initial state. If the process is interrupted, check the test project before rerunning. The database suite still expects 112 seeded reviews.
+
+### Browser tests
+
+Install Google Chrome locally. The browser suite launches it headlessly through `playwright-core`. Run against the original seeded data in its initial review month. Use the production build to avoid development overlays in the screenshots.
+
+```powershell
+# Terminal 1
+pnpm build
+pnpm start
+
+# Terminal 2
+pnpm frontend:verify
+```
+
+The default suite blocks live review creation. It signs in through the UI, compares rendered data to authenticated HTTP responses, and checks route access, search, filters, navigation, ratings, keyboard focus and sign-out across tabs. Intercepted requests exercise empty prior reviews, retry, slow submissions, network loss and error handling. It saves local screenshots under `artifacts/frontend/` at widths of 1920, 1440, 1280, 1024, 768, 390 and 360 pixels. Screenshots include fictional personnel information and are ignored by Git.
+
+To include a real browser submission, obtain permission for one temporary review and its cleanup in the fictional test project. Run separately from the API mutation test. Match `TEST_APP_URL` and `APP_ORIGIN` if using a custom loopback address. The browser suite checks the unused EMP013 month, HTTP 201, updated views and employee isolation. The same local Node cleanup helper removes only the marked review and the suite compares the restored history and overview with their original values.
+
+```powershell
+pnpm db:verify
+try {
+  $env:API_TEST_WRITE = 'fictional'
+  pnpm frontend:verify
+} finally {
+  $env:API_TEST_WRITE = $null
+}
+pnpm db:verify
+```
 
 ### Quality checks
 
@@ -346,19 +398,20 @@ ESLint 9.39.5 is [end of life](https://eslint.org/version-support/) and is retai
 
 ## Available Scripts
 
-| Command              | Purpose                                              |
-| -------------------- | ---------------------------------------------------- |
-| `pnpm dev`           | Start the development server                         |
-| `pnpm build`         | Create a production build                            |
-| `pnpm start`         | Serve a production build                             |
-| `pnpm lint`          | Run ESLint                                           |
-| `pnpm typecheck`     | Run TypeScript checks                                |
-| `pnpm format`        | Apply Prettier formatting                            |
-| `pnpm format:check`  | Check formatting                                     |
-| `pnpm db:seed-users` | Provision fictional accounts and profiles            |
-| `pnpm db:verify`     | Verify database authorization and constraints        |
-| `pnpm auth:verify`   | Verify authentication and anonymous route protection |
-| `pnpm api:verify`    | Test REST endpoints with independent SSR sessions    |
+| Command                | Purpose                                              |
+| ---------------------- | ---------------------------------------------------- |
+| `pnpm dev`             | Start the development server                         |
+| `pnpm build`           | Create a production build                            |
+| `pnpm start`           | Serve a production build                             |
+| `pnpm lint`            | Run ESLint                                           |
+| `pnpm typecheck`       | Run TypeScript checks                                |
+| `pnpm format`          | Apply Prettier formatting                            |
+| `pnpm format:check`    | Check formatting                                     |
+| `pnpm db:seed-users`   | Provision fictional accounts and profiles            |
+| `pnpm db:verify`       | Verify database authorization and constraints        |
+| `pnpm auth:verify`     | Verify authentication and anonymous route protection |
+| `pnpm api:verify`      | Test REST endpoints with independent SSR sessions    |
+| `pnpm frontend:verify` | Exercise the login and manager flows in Chrome       |
 
 ## Project Structure
 
@@ -371,9 +424,13 @@ src/
     (dashboard)/             # Protected layout and role-specific pages
     api/                     # Authenticated REST Route Handlers
     page.tsx                 # Authentication-aware entry point
-  components/auth/           # Login form and logout button
+  components/
+    auth/                    # Login form and logout button
+    manager/                 # Navigation, filters, reviews, chart and shared controls
+    ui/                      # Approved logos and icons
   lib/
-    api/                     # JSON responses, errors, request checks and authorization
+    api/                     # Browser client, JSON responses, request checks and authorization
+    performance.ts           # Review dates, links and display formatting
     auth/                    # Session, roles and logout utilities
     services/                # Employee directory, overview and review queries
     supabase/                # Typed clients, configuration and session refresh
@@ -386,6 +443,10 @@ scripts/
   verify-database.mjs
   verify-auth.mjs
   verify-api.mjs
+  verify-frontend.mjs
+  review-fixture.mjs         # Opt-in cleanup for the two verification scripts
+docs/design/                 # Design system, handoff and reference images
+public/                      # Brand assets and interface icons
 supabase/
   schema.sql
   seed.sql
@@ -406,9 +467,9 @@ pnpm dlx supabase gen types typescript --project-id $ProjectRef --schema public 
 
 ## Scope and Limitations
 
-This is an evaluation prototype, not an official Crystal Group production application. All employee information and performance records are fictional. The authorization model assumes one manager responsible for all employees. Demonstration employees share a password for provisioning convenience; this is not a production credential-management practice.
+This evaluation prototype uses fictional employee information and performance records. The authorization model assumes one manager responsible for all employees. The shared employee password is only for demonstration accounts in an isolated project.
 
-The current workspaces demonstrate authentication and profile access. Review submission is available through the API. The final Nexus frontend, AI integration and deployment are outside this milestone.
+The employee UI is limited to the existing authenticated workspace. Crystal Insights, deployment and offline support are outside this milestone. Reviews have no draft, update or delete workflow. The directory is designed for the small fictional dataset. Browser verification targets Chrome and does not constitute a formal WCAG audit.
 
 Keep confidential assignment documents, environment secrets and privileged credentials out of version control.
 

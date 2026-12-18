@@ -5,6 +5,7 @@ import { LogoutButton } from '@/components/auth/logout-button';
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const session = await requireAuth();
+  if (session.profile.role === 'manager') return children;
 
   return (
     <div className="min-h-dvh bg-slate-50">

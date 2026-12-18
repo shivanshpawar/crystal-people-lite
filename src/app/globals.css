@@ -1,19 +1,174 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  color-scheme: light;
+  --cp-brand: #0a0a0a;
+  --cp-background: #f7f8fa;
+  --cp-surface: #ffffff;
+  --cp-muted: #f0f2f5;
+  --cp-border: #dfe3e8;
+  --cp-input-border: #858d99;
+  --cp-foreground: #0a0a0a;
+  --cp-body: #343943;
+  --cp-muted-foreground: #5c6470;
+  --cp-primary-hover: #292c31;
+  --cp-focus: #2454ac;
+  --cp-success: #116648;
+  --cp-success-bg: #e4f6ed;
+  --cp-warning: #875006;
+  --cp-warning-bg: #fff2d5;
+  --cp-error: #ac2534;
+  --cp-error-bg: #ffeaed;
+  --cp-info: #2454ac;
+  --cp-info-bg: #eaf1ff;
+  --cp-ai: #67429b;
+  --cp-chart-quality: var(--cp-brand);
+  --cp-chart-attendance: var(--cp-success);
+  --cp-chart-teamwork: var(--cp-info);
+  --cp-ai-bg: #f3edff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: var(--cp-brand);
+  --color-background: var(--cp-background);
+  --color-surface: var(--cp-surface);
+  --color-muted: var(--cp-muted);
+  --color-border: var(--cp-border);
+  --color-input-border: var(--cp-input-border);
+  --color-foreground: var(--cp-foreground);
+  --color-body: var(--cp-body);
+  --color-muted-foreground: var(--cp-muted-foreground);
+  --color-primary-hover: var(--cp-primary-hover);
+  --color-focus: var(--cp-focus);
+  --color-success: var(--cp-success);
+  --color-success-bg: var(--cp-success-bg);
+  --color-warning: var(--cp-warning);
+  --color-warning-bg: var(--cp-warning-bg);
+  --color-error: var(--cp-error);
+  --color-error-bg: var(--cp-error-bg);
+  --color-info: var(--cp-info);
+  --color-info-bg: var(--cp-info-bg);
+  --color-ai: var(--cp-ai);
+  --color-ai-bg: var(--cp-ai-bg);
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-dialog: 24px;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, sans-serif;
+@layer base {
+  html {
+    scroll-padding-top: 80px;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    background: var(--cp-background);
+    color: var(--cp-foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--cp-focus);
+    outline-offset: 3px;
+  }
+  :where(button, select, summary):not(:disabled) {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--cp-muted-foreground);
+  }
+  dialog {
+    color: inherit;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 35%);
+  }
+  ::selection {
+    background: var(--cp-info-bg);
+    color: var(--cp-info);
+  }
+}
+
+@layer components {
+  .panel {
+    @apply min-w-0 rounded-card border border-border bg-surface;
+  }
+  .section-pad {
+    @apply p-4 sm:p-6;
+  }
+  .title {
+    @apply text-[25px] leading-8 font-bold tracking-[-.03em] sm:text-[28px] sm:leading-9;
+  }
+  .subheading {
+    @apply text-lg leading-6 font-semibold tracking-[-.025em] sm:text-xl sm:leading-7;
+  }
+  .caption {
+    @apply text-xs leading-[18px] text-muted-foreground;
+  }
+  .label {
+    @apply block text-sm leading-5 font-semibold;
+  }
+  .button,
+  .secondary,
+  .action,
+  .icon-button {
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2.5 rounded-control text-sm leading-5 font-semibold transition-colors;
+  }
+  .button {
+    @apply bg-brand px-5 text-white enabled:hover:bg-primary-hover;
+  }
+  a.button:hover {
+    background: var(--cp-primary-hover);
+  }
+  .secondary {
+    @apply border border-border bg-surface px-4;
+  }
+  .secondary:hover,
+  .icon-button:hover {
+    background: var(--cp-muted);
+  }
+  .action:hover {
+    @apply underline underline-offset-4;
+  }
+  .icon-button {
+    @apply size-11;
+  }
+  .control {
+    @apply min-h-11 w-full min-w-0 rounded-control border border-input-border bg-surface px-3.5 text-base leading-5 text-foreground sm:text-sm;
+  }
+  .control[aria-invalid='true'] {
+    @apply border-error;
+  }
+  .feedback {
+    @apply rounded-control bg-error-bg px-4 py-3 text-sm text-error;
+  }
+  .badge {
+    @apply inline-flex min-h-[26px] items-center justify-center rounded-full px-3 text-xs font-semibold;
+  }
+  .stack {
+    @apply flex min-w-0 flex-col gap-5;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-control bg-muted;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

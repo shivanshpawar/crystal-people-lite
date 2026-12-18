@@ -2,44 +2,35 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { LoginForm } from '@/components/auth/login-form';
+import { Brand } from '@/components/ui/artwork';
 import { getAuthSession } from '@/lib/auth/session';
 import { getDashboardPath } from '@/lib/auth/roles';
 
-export const metadata: Metadata = {
-  title: 'Sign in',
-};
+export const metadata: Metadata = { title: 'Sign in' };
 
 export default async function LoginPage() {
   const session = await getAuthSession();
-
-  if (session) {
-    redirect(getDashboardPath(session.profile.role));
-  }
+  if (session) redirect(getDashboardPath(session.profile.role));
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-6 py-12">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
-        <header className="mb-8">
-          <p className="mb-6 text-xs font-semibold tracking-widest text-slate-500 uppercase">
-            Crystal People
-          </p>
-
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Welcome back.</h1>
-
-          <p className="mt-2 text-sm leading-6 text-slate-500">
-            Sign in to access your performance workspace.
-          </p>
+    <main className="flex min-h-dvh items-center justify-center px-4 py-8">
+      <section
+        className="panel flex w-full max-w-[432px] flex-col gap-6 p-6 sm:p-[35px]"
+        aria-labelledby="welcome"
+      >
+        <div className="flex h-[68px] items-center justify-center">
+          <Brand variant="primary" />
+        </div>
+        <header className="text-center">
+          <h1 id="welcome" className="title">
+            Welcome back
+          </h1>
+          <p className="mt-1.5 leading-5 text-muted-foreground">Sign in with your work account.</p>
         </header>
-
         <LoginForm />
-
-        <footer className="mt-8 border-t border-slate-100 pt-5">
-          <p className="text-center text-xs leading-5 text-slate-500">
-            Internal performance management workspace.
-            <br />
-            Contact your administrator for account access.
-          </p>
-        </footer>
+        <p className="text-center text-[13px] leading-5 text-muted-foreground">
+          Need access? Contact your administrator.
+        </p>
       </section>
     </main>
   );
