@@ -1,6 +1,6 @@
 # Crystal People (Lite)
 
-![Crystal People](public/brand/horizontal-black.svg)
+![Crystal People](public/brand/horizontal-white.svg)
 
 I built Crystal People (Lite) for the Crystal Group developer hiring assignment. It is a small employee performance review app with separate manager and employee workspaces, monthly ratings, review history and optional AI coaching.
 
