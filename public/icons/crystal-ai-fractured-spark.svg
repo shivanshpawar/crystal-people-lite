@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Faceted AI spark">
+  <defs>
+    <mask id="fracture" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128" style="mask-type:luminance">
+      <path fill="#fff" d="M0 0h128v128H0z"/>
+      <path d="M24 35 39 51 46 52 52 60M81 39 68 49 69 55 59 64M79 100 67 86 61 83 55 74" fill="none" stroke="#000" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g fill="#0A0A0A">
+    <path mask="url(#fracture)" fill-rule="evenodd" d="M49 26c.7-3.3 5.3-3.3 6 0 4.7 22.5 13.3 31.8 35 37.2 3.2.8 3.2 5.4 0 6.2C68 75 60 84.5 55 107c-.7 3.3-5.3 3.3-6 0C44.2 84.5 35.7 75 14 69.4c-3.2-.8-3.2-5.4 0-6.2C35.7 57.8 44.2 48.5 49 26Zm3 24.5L63 66.3 52 82.5 47.8 66.3 52 50.5Z"/>
+    <path d="M97.3 11.5c.4-2 3.1-2 3.5 0 1.9 9.3 5.5 12.9 14.8 15.2 1.9.4 1.9 3.1 0 3.5-9.3 2.3-12.9 5.9-14.8 15.2-.4 2-3.1 2-3.5 0-1.9-9.3-5.5-12.9-14.8-15.2-1.9-.4-1.9-3.1 0-3.5 9.3-2.3 12.9-5.9 14.8-15.2Z"/>
+    <path d="M99 84.5 106 95 99 105.5 92 95Z"/>
+  </g>
+</svg>

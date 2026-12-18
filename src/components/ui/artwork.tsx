@@ -27,6 +27,7 @@ type IconName =
   | 'calendar'
   | 'check'
   | 'clock'
+  | 'crystal-ai-fractured-spark'
   | 'down'
   | 'eye'
   | 'lock'

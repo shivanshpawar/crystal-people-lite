@@ -8,5 +8,11 @@
   "files.eol": "\n",
   "files.associations": {
     "*.css": "tailwindcss"
-  }
+  },
+  "json.schemas": [
+    {
+      "fileMatch": ["/package.json"],
+      "url": "https://www.schemastore.org/package.json"
+    }
+  ]
 }

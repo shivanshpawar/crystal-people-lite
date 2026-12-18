@@ -99,7 +99,7 @@ export async function checkWorkspace(
   const trigger = profile(tab);
   const card = account(tab);
   const signOut = button(tab, 'Sign out');
-  const openDrawer = button(tab, 'Open navigation');
+  const nav = tab.getByRole('navigation', { name: role, exact: false });
   const dialog = tab.getByRole('dialog');
   await tab.evaluate(() => window.scrollTo(0, 0));
   await test(role + ' skip link moves keyboard focus to the main content', async () => {
@@ -162,29 +162,63 @@ export async function checkWorkspace(
     },
   );
   await test(
-    role + ' mobile drawer, profile placement and nested Escape at every smaller width',
+    role + ' fixed bottom navigation, brand, profile placement and Escape at every smaller width',
     async () => {
+      const labels =
+        role === 'manager'
+          ? ['Overview', 'Employees', 'Reviews']
+          : ['My performance', 'Review history'];
       for (const width of widths.filter((n) => n < 1024)) {
         await tab.setViewportSize({ width, height: 800 });
-        await openDrawer.click();
-        await dialog.waitFor();
-        assert.ok(await focused(button(tab, 'Close navigation')));
-        await trigger.click();
+        await nav.waitFor();
+        assert.equal(await tab.getByRole('complementary', { name: 'Sidebar' }).count(), 0);
+        assert.equal(await button(tab, 'Open navigation').count(), 0);
+        await tab.locator('header img[src="/brand/symbol-black.svg"]').waitFor();
+        assert.equal(await nav.evaluate((el) => getComputedStyle(el).position), 'fixed');
+        const bounds = await nav.boundingBox();
+        assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
+        assert.ok(bounds.y >= 700 && bounds.y + bounds.height <= 800);
+        assert.equal(await nav.getByRole('link').count(), labels.length);
+        for (const label of labels) {
+          assert.ok(await nav.getByRole('link', { name: label, exact: true }).isVisible());
+        }
+        const current = nav.locator('[aria-current="page"]');
+        assert.equal(await current.getAttribute('title'), labels[0]);
+        await trigger.focus();
+        await tab.keyboard.press('Enter');
         await checkPanel(tab, identity);
+        assert.equal(await current.getAttribute('title'), labels[0]);
+        assert.equal(await trigger.innerText(), '');
+        assert.equal(await trigger.getAttribute('aria-current'), null);
+        assert.notEqual(
+          await trigger.evaluate((el) => getComputedStyle(el).backgroundColor),
+          await current.evaluate((el) => getComputedStyle(el).backgroundColor),
+        );
         if (width === 320) await shot('mobile-profile');
+        await tab.keyboard.press('Tab');
+        assert.ok(await focused(signOut));
         await tab.keyboard.press('Escape');
         await card.waitFor({ state: 'hidden' });
         assert.ok(await focused(trigger));
-        await tab.keyboard.press('Escape');
-        await dialog.waitFor({ state: 'hidden' });
-        assert.ok(await focused(openDrawer));
+        assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+        assert.ok(await nav.isVisible());
+      }
+      if (role === 'employee') {
+        await nav.getByRole('link', { name: 'Review history' }).click();
+        await nav.locator('[aria-current="page"][href="#review-history"]').waitFor();
+        assert.ok(await focused(tab.locator('#review-history')));
+        await tab
+          .locator('header')
+          .getByRole('link', { name: 'Crystal People employee workspace' })
+          .click();
+        await nav.locator('[aria-current="page"][href="#main"]').waitFor();
+        assert.ok(await focused(tab.getByRole('main')));
       }
     },
   );
   await test(
     role + ' session lock closes overlays, stays private on network loss and retries',
     async () => {
-      await openDrawer.click();
       await trigger.click();
       await card.waitFor();
       await tab.evaluate(() =>
@@ -211,6 +245,8 @@ export async function checkWorkspace(
       await tab.locator('#workspace').waitFor();
       assert.equal(await dialog.count(), 0);
       assert.equal(await card.count(), 0);
+      assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+      assert.ok(await nav.isVisible());
       await tab.setViewportSize(desktop);
       await tab.mouse.move(0, 0);
     },

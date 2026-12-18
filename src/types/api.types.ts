@@ -1,5 +1,7 @@
 import type { UserRole } from '@/lib/auth/roles';
 
+export type { InsightsResult } from './insights.types';
+
 export type ApiResponse<T> =
   { success: true; data: T } | { success: false; error: { code: string; message: string } };
 

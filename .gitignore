@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Generated GitHub modernization runtime
 .github/modernize/.runtime/
+
+# Private AI project handoff notes
+/ai/

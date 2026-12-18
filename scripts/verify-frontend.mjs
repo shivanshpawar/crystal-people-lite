@@ -283,22 +283,28 @@ async function checkOverview(data) {
     await page.keyboard.press('Escape');
     await chart.getByText(monthName(data.month), { exact: true }).waitFor({ state: 'hidden' });
   });
-  await test('Sidebar collapse and mobile drawer focus, Escape and navigation', async () => {
+  await test('Sidebar collapse and mobile bottom navigation by keyboard and pointer', async () => {
     await button('Collapse sidebar').click();
-    await page.locator('img[src="/brand/symbol-black.svg"]').waitFor();
+    await page.locator('aside img[src="/brand/symbol-black.svg"]').waitFor();
     await button('Expand sidebar').click();
     await page.setViewportSize({ width: 360, height: 800 });
-    await button('Open navigation').click();
-    await page.getByRole('dialog').waitFor();
-    assert.ok(await button('Close navigation').evaluate((el) => el === document.activeElement));
+    await assertActive('Overview');
+    const profile = button(/^Profile,/, nav());
+    await profile.click();
+    await page.getByRole('group', { name: 'Account' }).waitFor();
     await page.keyboard.press('Escape');
-    assert.ok(await button('Open navigation').evaluate((el) => el === document.activeElement));
-    await button('Open navigation').click();
-    await nav().getByRole('link', { name: 'Employees' }).click();
+    assert.ok(await profile.evaluate((el) => el === document.activeElement));
+    await nav().getByRole('link', { name: 'Employees' }).press('Enter');
     await heading('Employees');
+    await assertActive('Employees');
+    await navigate('Reviews', 'Monthly reviews');
+    assert.equal(new URL(page.url()).searchParams.get('month'), data.month);
     assert.equal(await page.getByRole('dialog').count(), 0);
+    await link('Crystal People overview').click();
+    await heading('Team overview');
+    await assertActive('Overview');
     await page.setViewportSize(desktop);
-    await navigate('Overview', 'Team overview');
+    await assertActive('Overview');
   });
   await test('Month dialog, updated metrics and completed queue', async () => {
     const previous = data.trend.at(-2).month;
@@ -583,12 +589,15 @@ async function checkForm(data, employees) {
     }
   });
   await test('Simulated empty history on the review form and employee selection', async () => {
+    // The preceding preselected form can still be requesting the same employee's history.
+    // Install the one-shot response only after leaving that document.
+    await page.goto(create, { waitUntil: 'networkidle' });
+    await visible('Select an employee to see their review history.');
     await page.route(
       '**' + history(employee.id),
       (route) => route.fulfill({ json: { success: true, data: { employee, reviews: [] } } }),
       { times: 1 },
     );
-    await page.goto(create, { waitUntil: 'networkidle' });
     await page.locator('#review-employee').selectOption(employee.id);
     await visible('No previous reviews');
     assert.equal(new URL(page.url()).searchParams.get('employeeId'), employee.id);

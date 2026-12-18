@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { ApiResponse, CreateReviewInput, Review } from '@/types/api.types';
+import type { ApiResponse, CreateReviewInput, InsightsResult, Review } from '@/types/api.types';
 
 const messages: Record<number, string> = {
   400: 'Check the employee, month, ratings and feedback and try again.',
@@ -11,8 +11,11 @@ const messages: Record<number, string> = {
   409: 'A review already exists for this employee and month.',
   413: 'The request is too large. Shorten your feedback and try again.',
   415: 'The review format was rejected. Reload the page and try again.',
+  429: 'Insight generation is temporarily limited. Try again later.',
   500: 'Something went wrong. Try again in a moment.',
   502: 'The performance service is unavailable. Please try again.',
+  503: 'Crystal Insights is not configured. Contact an administrator.',
+  504: 'Insight generation timed out. Please try again.',
 };
 
 export class RequestError extends Error {
@@ -74,6 +77,18 @@ export function submitReview(input: CreateReviewInput) {
       body: JSON.stringify(input),
     },
     201,
+  );
+}
+
+export function generateInsights(url: string) {
+  return request<InsightsResult>(
+    url,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    },
+    200,
   );
 }
 

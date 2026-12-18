@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { InsightsPanel } from '@/components/insights/insights-panel';
 import { Icon } from '@/components/ui/artwork';
 import { Badge, CreateLink, Empty, Initials } from '@/components/manager/shared';
 import { Trend } from '@/components/manager/trend';
@@ -123,6 +124,11 @@ export default async function EmployeeDetail({ params, searchParams }: Props) {
             <ReviewContent review={featured} />
           </section>
           <Trend points={points} title="Performance trend" />
+          <InsightsPanel
+            key={employee.id}
+            endpoint={`/api/manager/employees/${employee.id}/insights`}
+            reviewCount={reviews.length}
+          />
           {remaining.length > 0 && (
             <section className="panel section-pad">
               <h2 className="subheading mb-3">Review history</h2>

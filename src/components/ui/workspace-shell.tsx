@@ -202,13 +202,15 @@ export function WorkspaceShell({
           <header className="workspace-bar sticky top-0 z-10">
             <div className="mx-auto flex w-full max-w-360 items-center justify-between gap-2 px-2 sm:px-5 lg:px-8">
               <div className="flex min-w-0 items-center gap-1 sm:gap-3">
-                <Link
-                  href={role === 'employee' ? '#main' : home}
-                  aria-label={homeLabel}
-                  className="icon-button lg:hidden"
-                >
-                  <Brand variant="symbol" />
-                </Link>
+                {role === 'employee' ? (
+                  <a href="#main" aria-label={homeLabel} className="icon-button lg:hidden">
+                    <Brand variant="symbol" />
+                  </a>
+                ) : (
+                  <Link href={home} aria-label={homeLabel} className="icon-button lg:hidden">
+                    <Brand variant="symbol" />
+                  </Link>
+                )}
                 <nav
                   aria-label="Breadcrumb"
                   className="flex min-w-0 items-center gap-3 text-[13px] sm:text-sm"

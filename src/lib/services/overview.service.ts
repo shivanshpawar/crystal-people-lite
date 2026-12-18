@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { employeesWithReviews } from './employee.service';
-import { roundedRatio } from './review.service';
+import { roundedRatio } from '@/lib/performance';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ManagerOverview, RatingAverages, Ratings } from '@/types/api.types';

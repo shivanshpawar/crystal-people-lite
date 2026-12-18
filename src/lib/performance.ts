@@ -1,5 +1,9 @@
 export type PageQuery = Record<string, string | string[] | undefined>;
 
+export function roundedRatio(numerator: number, denominator: number) {
+  return Math.round((numerator * 100) / denominator) / 100;
+}
+
 export function monthFor(value: PageQuery[string], current: string) {
   return typeof value === 'string' &&
     /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(value) &&

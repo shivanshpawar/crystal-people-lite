@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { ApiError, databaseError } from '@/lib/api/errors';
+import { roundedRatio } from '@/lib/performance';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
@@ -15,10 +16,6 @@ import type { Database } from '@/types/database.types';
 export const SUMMARY_FIELDS =
   'id,reviewMonth:review_month,outputQuality:output_quality,attendance,teamwork';
 const REVIEW_FIELDS = `${SUMMARY_FIELDS},employeeId:employee_id,comment,createdAt:created_at,updatedAt:updated_at`;
-
-export function roundedRatio(numerator: number, denominator: number) {
-  return Math.round((numerator * 100) / denominator) / 100;
-}
 
 export function formatReview<T extends Omit<ReviewSummary, 'overallRating'>>(row: T) {
   return {

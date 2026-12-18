@@ -1,4 +1,5 @@
 import { Badge, Empty, Initials, PageHeader } from '@/components/manager/shared';
+import { InsightsPanel } from '@/components/insights/insights-panel';
 import { Trend } from '@/components/manager/trend';
 import { categories, monthLabel, rating } from '@/lib/performance';
 
@@ -159,6 +160,8 @@ export function PerformanceDashboard({ performance, current }: Props) {
       </section>
 
       <Trend points={points} title="Performance trend" />
+
+      <InsightsPanel endpoint="/api/employee/insights" reviewCount={reviews.length} />
 
       <ReviewHistory reviews={reviews} />
     </div>
