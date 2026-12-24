@@ -28,6 +28,30 @@ Managers review a monthly employee cycle, find employees, see review history and
 
 The app uses a Supabase PostgreSQL database with role-based access, row-level security and a small Next.js server layer. Crystal Insights is optional and makes a Gemini request only when a user asks for coaching.
 
+## Screenshots
+
+### Manager dashboard
+![Manager dashboard showing review progress, pending reviews, and monthly ratings](docs/screenshots/manager-dashboard.png)
+
+### Monthly review
+![Monthly review form with category ratings and sample manager feedback](docs/screenshots/monthly-review.png)
+
+### Crystal Insights
+![Employee workspace showing a performance trend and AI coaching based on six reviews](docs/screenshots/crystal-insights.png)
+
+All screenshots use fictional demo data.
+
+## Demo Accounts
+
+Use the following demo credentials to explore the manager and employee workspaces.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Manager | `manager@crystalpeople.example` | `20d39eb7cdcd545a` |
+| Employee | `employee001@crystalpeople.example` | `1d8e7067252b218d` |
+
+> These accounts are intended for demonstration and evaluation purposes only.
+
 ## Features
 
 ### Manager workspace
