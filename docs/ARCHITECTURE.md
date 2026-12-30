@@ -96,5 +96,3 @@ The limiter allows five requests per authenticated user in a rolling 60-second w
 ## Design references
 
 - [Crystal People Design System](design/Crystal-People-Design-System.md)
-- [Frontend handoff](design/FRONTEND-HANDOFF.md)
-- [Original asset guide](design/Crystal-People-original-asset-guide.md)

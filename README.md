@@ -31,26 +31,18 @@ The app uses a Supabase PostgreSQL database with role-based access, row-level se
 ## Screenshots
 
 ### Manager dashboard
+
 ![Manager dashboard showing review progress, pending reviews, and monthly ratings](docs/screenshots/manager-dashboard.png)
 
 ### Monthly review
+
 ![Monthly review form with category ratings and sample manager feedback](docs/screenshots/monthly-review.png)
 
 ### Crystal Insights
+
 ![Employee workspace showing a performance trend and AI coaching based on six reviews](docs/screenshots/crystal-insights.png)
 
 All screenshots use fictional demo data.
-
-## Demo Accounts
-
-Use the following demo credentials to explore the manager and employee workspaces.
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Manager | `manager@crystalpeople.example` | `20d39eb7cdcd545a` |
-| Employee | `employee001@crystalpeople.example` | `1d8e7067252b218d` |
-
-> These accounts are intended for demonstration and evaluation purposes only.
 
 ## Features
 
@@ -87,19 +79,28 @@ The configured provider is Google Gemini, model `gemini-3.1-flash-lite`, through
 Pages and Route Handlers share server-side services. Supabase verifies sessions and applies database policies. Gemini is called only from the server after an explicit insight request.
 
 ```mermaid
-flowchart LR
-  Browser[Browser workspaces]
-  Next[Next.js App Router]
-  Services[Server components, actions and services]
-  Supabase[Supabase Auth and PostgreSQL RLS]
-  Gemini[Google Gemini]
+flowchart TB
+  Browser[Browser]
 
-  Browser --> Next
-  Next --> Services
-  Services --> Supabase
-  Services -->|On-demand coaching only| Gemini
+  subgraph NextApp[Next.js App Router]
+    Pages[Role workspaces and Server Components]
+    Requests[Route Handlers and Server Actions]
+    Services[Shared server services]
+    Pages --> Services
+    Requests --> Services
+  end
+
+  Supabase[Supabase Auth and PostgreSQL RLS]
+  Gemini[Gemini 3.1 Flash-Lite]
+
+  Browser -->|Open workspace| Pages
+  Browser -->|Same-origin request| Requests
+  Services -->|Session-scoped data access| Supabase
+  Supabase --> Services
+  Services -->|Explicit insight request| Gemini
   Gemini --> Services
-  Services --> Browser
+  Pages -->|Rendered workspace| Browser
+  Requests -->|JSON response| Browser
 ```
 
 ## Local setup
@@ -222,9 +223,11 @@ This is an evaluation prototype using fictional employee information. It assumes
 - [Verification](docs/VERIFICATION.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Crystal People Design System](docs/design/Crystal-People-Design-System.md)
-- [Frontend handoff](docs/design/FRONTEND-HANDOFF.md)
-- [Original asset guide](docs/design/Crystal-People-original-asset-guide.md)
 
 ## Author
 
 Shivansh Pawar
+
+## License
+
+[MIT](LICENSE) © 2026 [Shivansh Pawar](https://github.com/ShivanshPawar).
