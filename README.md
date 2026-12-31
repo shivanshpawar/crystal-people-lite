@@ -11,6 +11,8 @@ I built Crystal People (Lite) for the Crystal Group developer hiring assignment.
 ## Contents
 
 - [Overview](#overview)
+- [Screenshots](#screenshots)
+- [DemoAccess](#demo-access)
 - [Features](#features)
 - [Technology](#technology)
 - [Architecture](#architecture)
@@ -43,6 +45,17 @@ The app uses a Supabase PostgreSQL database with role-based access, row-level se
 ![Employee workspace showing a performance trend and AI coaching based on six reviews](docs/screenshots/crystal-insights.png)
 
 All screenshots use fictional demo data.
+
+## Demo Access
+
+Use the following accounts to explore both workspaces.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Manager | `manager@crystalpeople.example` | `20d39eb7cdcd545a` |
+| Employee | `employee001@crystalpeople.example` | `1d8e7067252b218d` |
+
+> These are shared demonstration accounts containing fictional data only.
 
 ## Features
 
